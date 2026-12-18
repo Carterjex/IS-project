@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Summit Scramble - Carter Jex</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        background: #1b2a22;
+        color: #f6f1e7;
+        font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    header {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.7rem 1.2rem;
+        background: #13201a;
+    }
+    header h1 { font-size: 1.2rem; margin: 0; color: #f7c873; }
+    header a { color: #f7c873; text-decoration: none; font-size: 0.95rem; }
+    header a:hover { color: #fff; text-decoration: underline; }
+
+    #game { width: min(480px, 100vw - 1rem); margin-top: 0.8rem; }
+
+    #hud {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem 1rem;
+        background: #13201a;
+        border-radius: 10px 10px 0 0;
+        padding: 0.6rem 0.8rem;
+        font-size: 0.9rem;
+    }
+    .label { color: #b9c4bc; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .value { font-weight: bold; font-size: 1.05rem; }
+    .bar { height: 10px; background: #2c3d33; border-radius: 5px; overflow: hidden; margin-top: 3px; }
+    .bar > div { height: 100%; width: 0; border-radius: 5px; transition: width 0.15s linear; }
+    #altFill { background: linear-gradient(90deg, #6fbf73, #f7c873); }
+    #energyFill { background: #e07a3f; }
+    #hearts { color: #ff6b6b; letter-spacing: 2px; }
+
+    #stage { position: relative; }
+    canvas {
+        display: block;
+        width: 100%;
+        aspect-ratio: 3 / 4;
+        background: #8fb8d8;
+        touch-action: none;
+    }
+    #overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 1.5rem;
+        background: rgba(19, 32, 26, 0.82);
+    }
+    #overlay.hidden { display: none; }
+    #overlay h2 { margin: 0 0 0.5rem; font-size: 1.8rem; color: #f7c873; }
+    #overlay p { margin: 0.3rem 0; line-height: 1.45; max-width: 340px; }
+    #overlay .small { font-size: 0.85rem; color: #b9c4bc; }
+    button {
+        font: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        border: none;
+        border-radius: 8px;
+        background: #e07a3f;
+        color: #fff;
+        padding: 0.65rem 1.4rem;
+        margin-top: 0.9rem;
+    }
+    button:hover { background: #c4612a; }
+
+    #touch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+        background: #13201a;
+        border-radius: 0 0 10px 10px;
+        padding: 0.5rem;
+    }
+    #touch button { margin: 0; padding: 0.9rem; font-size: 1.3rem; background: #2c3d33; user-select: none; -webkit-user-select: none; }
+    #touch button:active { background: #3d5446; }
+
+    #help { width: min(480px, 100vw - 1rem); font-size: 0.85rem; color: #b9c4bc; line-height: 1.5; padding: 0.8rem 0.2rem 2rem; }
+    #help strong { color: #f6f1e7; }
+</style>
+</head>
+<body>
+<header>
+    <h1>⛰ Summit Scramble</h1>
+    <a href="scratch.html">&larr; Back to the Timpanogos page</a>
+</header>
+
+<div id="game">
+    <div id="hud">
+        <div>
+            <div class="label">Altitude</div>
+            <div class="value" id="alt">7,360 ft</div>
+            <div class="bar"><div id="altFill"></div></div>
+        </div>
+        <div>
+            <div class="label">Energy</div>
+            <div class="value"><span id="hearts">♥♥♥</span> &nbsp;<span id="time">0.0s</span></div>
+            <div class="bar"><div id="energyFill"></div></div>
+        </div>
+    </div>
+
+    <div id="stage">
+        <canvas id="c" width="480" height="640"></canvas>
+        <div id="overlay">
+            <h2 id="ovTitle">Summit Scramble</h2>
+            <p id="ovText">Climb from the Timpooneke trailhead to the 11,752 ft summit of Mount Timpanogos. Dodge falling rocks, grab trail mix to keep your energy up, and don't bonk!</p>
+            <p class="small" id="ovBest"></p>
+            <button id="startBtn">Start hiking</button>
+            <p class="small">← → or A / D to move · P to pause</p>
+        </div>
+    </div>
+
+    <div id="touch">
+        <button id="leftBtn" aria-label="Move left">◀</button>
+        <button id="rightBtn" aria-label="Move right">▶</button>
+    </div>
+</div>
+
+<div id="help">
+    <strong>How it works:</strong> Your altitude climbs automatically while you have energy. Energy drains as you hike;
+    🥜 <strong>trail mix</strong> restores it and ✚ <strong>first aid</strong> restores a heart. Each rock hit costs a heart.
+    The higher you go, the faster and more often the rocks fall, and the sky shifts from dawn to midday.
+    Watch for the landmarks along the way: Timpanogos Basin, Emerald Lake, and the Saddle.
+    Your best summit time is saved in this browser.
+</div>
+
+<script>
+(() => {
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+
+    const START_ALT = 7360, SUMMIT = 11752;
+    const LANDMARKS = [
+        { alt: 8500,  name: 'Timpooneke Meadows' },
+        { alt: 9500,  name: 'Timpanogos Basin' },
+        { alt: 10300, name: 'Emerald Lake' },
+        { alt: 11000, name: 'The Saddle' },
+        { alt: 11500, name: 'Final Ridge!' }
+    ];
+
+    const el = id => document.getElementById(id);
+    const hud = {
+        alt: el('alt'), altFill: el('altFill'), energyFill: el('energyFill'),
+        hearts: el('hearts'), time: el('time')
+    };
+    const overlay = el('overlay'), ovTitle = el('ovTitle'), ovText = el('ovText'), ovBest = el('ovBest'), startBtn = el('startBtn');
+
+    const keys = { left: false, right: false };
+    let state = 'menu';   // menu | playing | paused | over
+    let g;                // current game data
+    let last = 0;
+
+    // Background decorations (pebbles and grass) that scroll to show climbing
+    const decor = Array.from({ length: 40 }, () => newDecor(Math.random() * H));
+    function newDecor(y) {
+        return { x: Math.random() * W, y, r: 2 + Math.random() * 4, grass: Math.random() < 0.45 };
+    }
+
+    function bestTime() {
+        const v = parseFloat(localStorage.getItem('summitScrambleBest'));
+        return isNaN(v) ? null : v;
+    }
+
+    function showBest() {
+        const b = bestTime();
+        ovBest.textContent = b ? `Best summit time: ${b.toFixed(1)}s` : '';
+    }
+
+    function newGame() {
+        g = {
+            player: { x: W / 2, y: H - 90, r: 16, speed: 300 },
+            alt: START_ALT,
+            energy: 100,
+            hearts: 3,
+            time: 0,
+            rocks: [],
+            items: [],
+            rockTimer: 0.8,
+            itemTimer: 2.5,
+            invuln: 0,
+            banner: null,
+            nextLandmark: 0,
+            shake: 0,
+            particles: []
+        };
+    }
+
+    function start() {
+        newGame();
+        state = 'playing';
+        overlay.classList.add('hidden');
+        startBtn.blur();
+        last = performance.now();
+    }
+
+    function endGame(won) {
+        state = 'over';
+        overlay.classList.remove('hidden');
+        if (won) {
+            const prev = bestTime();
+            const record = !prev || g.time < prev;
+            if (record) localStorage.setItem('summitScrambleBest', g.time.toFixed(1));
+            ovTitle.textContent = '🏔 You summited!';
+            ovText.textContent = `You reached 11,752 ft in ${g.time.toFixed(1)} seconds` +
+                (record ? ' — a new personal record!' : '.') + ' The whole valley is below you.';
+        } else {
+            const reason = g.hearts <= 0 ? 'Too many rocks. Search and rescue is on the way.' : 'You bonked! Should have packed more trail mix.';
+            ovTitle.textContent = 'Trail over';
+            ovText.textContent = `${reason} You made it to ${Math.floor(g.alt).toLocaleString()} ft, ${Math.floor(SUMMIT - g.alt).toLocaleString()} ft short of the summit.`;
+        }
+        startBtn.textContent = 'Hike again';
+        showBest();
+    }
+
+    function togglePause() {
+        if (state === 'playing') {
+            state = 'paused';
+            ovTitle.textContent = 'Paused';
+            ovText.textContent = 'Catch your breath. Press P or the button to keep climbing.';
+            ovBest.textContent = '';
+            startBtn.textContent = 'Resume';
+            overlay.classList.remove('hidden');
+        } else if (state === 'paused') {
+            state = 'playing';
+            overlay.classList.add('hidden');
+            startBtn.blur();
+            last = performance.now();
+        }
+    }
+
+    function makeRock(progress) {
+        const r = 12 + Math.random() * (14 + progress * 10);
+        const pts = [];
+        const n = 7 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+            const a = (i / n) * Math.PI * 2;
+            pts.push([Math.cos(a) * r * (0.75 + Math.random() * 0.3), Math.sin(a) * r * (0.75 + Math.random() * 0.3)]);
+        }
+        return {
+            x: r + Math.random() * (W - 2 * r),
+            y: -r,
+            r,
+            pts,
+            vy: 170 + progress * 230 + Math.random() * 60,
+            vx: (Math.random() - 0.5) * 60 * progress,
+            rot: 0,
+            spin: (Math.random() - 0.5) * 4
+        };
+    }
+
+    function update(dt) {
+        const p = g.player;
+        const progress = (g.alt - START_ALT) / (SUMMIT - START_ALT);
+
+        // Movement
+        let dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+        p.x = Math.max(p.r, Math.min(W - p.r, p.x + dir * p.speed * dt));
+
+        // Climbing and energy
+        g.time += dt;
+        g.energy -= (4.2 + progress * 2.5) * dt;
+        const climbRate = 62;  // feet per second
+        g.alt = Math.min(SUMMIT, g.alt + climbRate * dt);
+        const scroll = 120 + progress * 90;
+
+        decor.forEach(d => {
+            d.y += scroll * dt;
+            if (d.y > H + 10) Object.assign(d, newDecor(-10));
+        });
+
+        // Landmarks
+        if (g.nextLandmark < LANDMARKS.length && g.alt >= LANDMARKS[g.nextLandmark].alt) {
+            const lm = LANDMARKS[g.nextLandmark++];
+            g.banner = { text: `${lm.name} · ${lm.alt.toLocaleString()} ft`, t: 2.4 };
+        }
+        if (g.banner && (g.banner.t -= dt) <= 0) g.banner = null;
+
+        // Spawn rocks: more often and faster as you climb
+        g.rockTimer -= dt;
+        if (g.rockTimer <= 0) {
+            g.rocks.push(makeRock(progress));
+            if (progress > 0.6 && Math.random() < 0.3) g.rocks.push(makeRock(progress));
+            g.rockTimer = Math.max(0.28, 0.95 - progress * 0.6) * (0.7 + Math.random() * 0.6);
+        }
+
+        // Spawn items
+        g.itemTimer -= dt;
+        if (g.itemTimer <= 0) {
+            const aid = g.hearts < 3 && Math.random() < 0.22;
+            g.items.push({ x: 20 + Math.random() * (W - 40), y: -20, r: 13, vy: scroll + 40, type: aid ? 'aid' : 'mix' });
+            g.itemTimer = 2.2 + Math.random() * 1.6;
+        }
+
+        // Move rocks and check collisions
+        g.invuln = Math.max(0, g.invuln - dt);
+        for (const rock of g.rocks) {
+            rock.y += rock.vy * dt;
+            rock.x += rock.vx * dt;
+            rock.rot += rock.spin * dt;
+            if (g.invuln <= 0 && dist(rock, p) < rock.r * 0.85 + p.r) {
+                g.hearts--;
+                g.invuln = 1.4;
+                g.shake = 0.35;
+                burst(p.x, p.y, '#9aa5ad', 14);
+                rock.dead = true;
+            }
+        }
+        g.rocks = g.rocks.filter(r => !r.dead && r.y - r.r < H);
+
+        for (const it of g.items) {
+            it.y += it.vy * dt;
+            if (dist(it, p) < it.r + p.r) {
+                it.dead = true;
+                if (it.type === 'mix') { g.energy = Math.min(100, g.energy + 28); burst(it.x, it.y, '#e0b25a', 10); }
+                else { g.hearts = Math.min(3, g.hearts + 1); burst(it.x, it.y, '#ff6b6b', 10); }
+            }
+        }
+        g.items = g.items.filter(i => !i.dead && i.y - i.r < H);
+
+        // Particles
+        for (const pt of g.particles) {
+            pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += 300 * dt; pt.life -= dt;
+        }
+        g.particles = g.particles.filter(pt => pt.life > 0);
+        g.shake = Math.max(0, g.shake - dt);
+
+        // End conditions
+        if (g.alt >= SUMMIT) endGame(true);
+        else if (g.hearts <= 0 || g.energy <= 0) { g.energy = Math.max(0, g.energy); endGame(false); }
+    }
+
+    function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+    function burst(x, y, color, n) {
+        for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 140;
+            g.particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 60, life: 0.5 + Math.random() * 0.3, color });
+        }
+    }
+
+    // ---------- Drawing ----------
+    function lerpColor(a, b, t) {
+        const pa = a.match(/\w\w/g).map(h => parseInt(h, 16));
+        const pb = b.match(/\w\w/g).map(h => parseInt(h, 16));
+        return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+    }
+
+    function drawBackground(progress) {
+        // Sky changes from dawn to bright midday as you climb
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+        sky.addColorStop(0, lerpColor('f4a261', '4a90d9', progress));
+        sky.addColorStop(1, lerpColor('f7d9a6', 'bfe0f5', progress));
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H * 0.45);
+
+        // Distant peak gets closer (bigger) as you climb
+        const peakY = 210 - progress * 80;
+        ctx.fillStyle = '#5b6b78';
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.45);
+        ctx.lineTo(90, peakY + 70); ctx.lineTo(170, peakY + 40); ctx.lineTo(240, peakY);
+        ctx.lineTo(300, peakY + 45); ctx.lineTo(380, peakY + 25); ctx.lineTo(W, H * 0.45);
+        ctx.fill();
+        ctx.fillStyle = '#eef2f4';
+        ctx.beginPath();
+        ctx.moveTo(240, peakY); ctx.lineTo(262, peakY + 18); ctx.lineTo(248, peakY + 22); ctx.lineTo(228, peakY + 14);
+        ctx.fill();
+
+        // Ground: green meadow at the bottom fading to gray rock up high
+        ctx.fillStyle = lerpColor('5f8f4e', '8a8680', Math.min(1, progress * 1.2));
+        ctx.fillRect(0, H * 0.45, W, H * 0.55);
+
+        // Trail
+        ctx.fillStyle = 'rgba(233, 216, 166, 0.55)';
+        ctx.beginPath();
+        ctx.moveTo(W * 0.3, H); ctx.lineTo(W * 0.45, H * 0.45); ctx.lineTo(W * 0.55, H * 0.45); ctx.lineTo(W * 0.7, H);
+        ctx.fill();
+
+        for (const d of decor) {
+            if (d.y < H * 0.45) continue;
+            if (d.grass && progress < 0.75) {
+                ctx.strokeStyle = '#3f6b34';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - 3, d.y - 8);
+                ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + 3, d.y - 8);
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = '#6e6a64';
+                ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+    }
+
+    function drawPlayer(p) {
+        if (g.invuln > 0 && Math.floor(g.invuln * 10) % 2 === 0) return; // blink after a hit
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        const step = Math.sin(g.time * 12) * 4;
+        // legs
+        ctx.strokeStyle = '#3b3b3b'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-5, 10); ctx.lineTo(-6, 22 + step); ctx.moveTo(5, 10); ctx.lineTo(6, 22 - step); ctx.stroke();
+        // backpack
+        ctx.fillStyle = '#e07a3f'; ctx.fillRect(-11, -12, 22, 22);
+        // body
+        ctx.fillStyle = '#2f5d8a'; ctx.fillRect(-8, -10, 16, 22);
+        // head and hat
+        ctx.fillStyle = '#f1c9a0'; ctx.beginPath(); ctx.arc(0, -18, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2f5d3a'; ctx.fillRect(-10, -24, 20, 4); ctx.fillRect(-6, -30, 12, 7);
+        // trekking pole
+        ctx.strokeStyle = '#999'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(12, -4); ctx.lineTo(16, 22 - step); ctx.stroke();
+        ctx.restore();
+    }
+
+    function drawRock(r) {
+        ctx.save();
+        ctx.translate(r.x, r.y);
+        ctx.rotate(r.rot);
+        ctx.fillStyle = '#7d858c';
+        ctx.strokeStyle = '#4e555b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        r.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.15)';
+        ctx.beginPath(); ctx.arc(-r.r * 0.3, -r.r * 0.3, r.r * 0.3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+    }
+
+    function drawItem(it) {
+        ctx.save();
+        ctx.translate(it.x, it.y + Math.sin(g.time * 6 + it.x) * 2);
+        if (it.type === 'mix') {
+            ctx.fillStyle = '#c98b3b';
+            ctx.beginPath(); ctx.roundRect(-11, -13, 22, 26, 5); ctx.fill();
+            ctx.fillStyle = '#f6f1e7'; ctx.fillRect(-7, -4, 14, 9);
+            ctx.fillStyle = '#7a4a1c';
+            [[-4, 0], [0, 2], [4, -1]].forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill(); });
+        } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.roundRect(-12, -12, 24, 24, 5); ctx.fill();
+            ctx.fillStyle = '#d64545';
+            ctx.fillRect(-3, -8, 6, 16); ctx.fillRect(-8, -3, 16, 6);
+        }
+        ctx.restore();
+    }
+
+    function draw() {
+        const progress = g ? (g.alt - START_ALT) / (SUMMIT - START_ALT) : 0;
+        ctx.save();
+        if (g && g.shake > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        drawBackground(progress);
+        if (g) {
+            g.items.forEach(drawItem);
+            g.rocks.forEach(drawRock);
+            drawPlayer(g.player);
+            for (const pt of g.particles) {
+                ctx.globalAlpha = Math.max(0, pt.life * 1.6);
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+            }
+            ctx.globalAlpha = 1;
+            if (g.energy < 25 && state === 'playing') {
+                ctx.fillStyle = `rgba(200, 60, 30, ${0.12 + 0.1 * Math.sin(g.time * 8)})`;
+                ctx.fillRect(0, 0, W, H);
+            }
+            if (g.banner) {
+                ctx.globalAlpha = Math.min(1, g.banner.t * 2);
+                ctx.fillStyle = 'rgba(19, 32, 26, 0.8)';
+                ctx.fillRect(0, 70, W, 46);
+                ctx.fillStyle = '#f7c873';
+                ctx.font = 'bold 22px "Trebuchet MS", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(g.banner.text, W / 2, 101);
+                ctx.globalAlpha = 1;
+            }
+        }
+        ctx.restore();
+    }
+
+    function updateHud() {
+        if (!g) return;
+        const progress = (g.alt - START_ALT) / (SUMMIT - START_ALT);
+        hud.alt.textContent = `${Math.floor(g.alt).toLocaleString()} ft`;
+        hud.altFill.style.width = `${progress * 100}%`;
+        hud.energyFill.style.width = `${Math.max(0, g.energy)}%`;
+        hud.energyFill.style.background = g.energy < 25 ? '#d64545' : '#e07a3f';
+        hud.hearts.textContent = '♥'.repeat(Math.max(0, g.hearts)) + '♡'.repeat(3 - Math.max(0, g.hearts));
+        hud.time.textContent = `${g.time.toFixed(1)}s`;
+    }
+
+    function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (state === 'playing') update(dt);
+        draw();
+        updateHud();
+        requestAnimationFrame(loop);
+    }
+
+    // ---------- Input ----------
+    document.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') { keys.left = true; e.preventDefault(); }
+        if (k === 'arrowright' || k === 'd') { keys.right = true; e.preventDefault(); }
+        if (k === 'p' || k === 'escape') togglePause();
+        if ((k === 'enter' || k === ' ') && (state === 'menu' || state === 'over')) { e.preventDefault(); start(); }
+    });
+    document.addEventListener('keyup', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'arrowleft' || k === 'a') keys.left = false;
+        if (k === 'arrowright' || k === 'd') keys.right = false;
+    });
+
+    function hold(btn, key) {
+        const on = e => { e.preventDefault(); keys[key] = true; };
+        const off = e => { e.preventDefault(); keys[key] = false; };
+        btn.addEventListener('pointerdown', on);
+        btn.addEventListener('pointerup', off);
+        btn.addEventListener('pointerleave', off);
+        btn.addEventListener('pointercancel', off);
+    }
+    hold(el('leftBtn'), 'left');
+    hold(el('rightBtn'), 'right');
+
+    // Touching the left or right half of the canvas also steers
+    canvas.addEventListener('pointerdown', e => {
+        const rect = canvas.getBoundingClientRect();
+        const side = (e.clientX - rect.left) < rect.width / 2 ? 'left' : 'right';
+        keys[side] = true;
+        const release = () => { keys[side] = false; window.removeEventListener('pointerup', release); };
+        window.addEventListener('pointerup', release);
+    });
+
+    startBtn.addEventListener('click', () => state === 'paused' ? togglePause() : start());
+
+    showBest();
+    requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

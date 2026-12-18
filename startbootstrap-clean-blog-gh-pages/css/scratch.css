@@ -1,0 +1,219 @@
+/* Hand-written stylesheet for scratch.html (no Bootstrap). */
+
+/* Page background and base font */
+body {
+    margin: 0;
+    background-color: #f6f1e7;
+    color: #2b2b2b;
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.65;
+}
+
+/* Headings use a sans-serif font and a dark forest green */
+h1, h2, h3 {
+    font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif;
+    color: #1f4029;
+    line-height: 1.25;
+}
+
+a {
+    color: #b5541c;
+}
+
+a:hover {
+    color: #7a3510;
+}
+
+/* Top navigation bar */
+#topbar {
+    background-color: #1f4029;
+    padding: 0.8rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    align-items: center;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+#topbar .brand {
+    color: #f6f1e7;
+    font-weight: bold;
+    margin-right: auto;
+    text-decoration: none;
+}
+
+#topbar a {
+    color: #f7c873;
+    text-decoration: none;
+}
+
+#topbar a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Hero banner */
+.hero {
+    text-align: center;
+    padding: 2.5rem 1.5rem 1rem;
+}
+
+.hero h1 {
+    font-size: 2.6rem;
+    margin: 0 0 0.25rem;
+}
+
+.hero .tagline {
+    color: #5c5c5c;
+    font-style: italic;
+    margin: 0;
+}
+
+/* Centered content column */
+.wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 1.25rem 3rem;
+}
+
+/* White cards for each section */
+.card {
+    background-color: #ffffff;
+    border-left: 6px solid #2f5d3a;
+    border-radius: 8px;
+    padding: 1.25rem 1.75rem;
+    margin: 1.75rem 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.card h2 {
+    margin-top: 0.25rem;
+}
+
+/* Table of contents */
+.toc {
+    background-color: #e9e2d0;
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+}
+
+.toc h2 {
+    font-size: 1.1rem;
+    margin: 0 0 0.4rem;
+}
+
+.toc ul {
+    margin: 0;
+    padding-left: 1.2rem;
+    columns: 2;
+}
+
+/* Images */
+.feature-img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    display: block;
+}
+
+.caption {
+    font-size: 0.9rem;
+    color: #5c5c5c;
+    text-align: center;
+    margin-top: 0.4rem;
+}
+
+/* Fact boxes side by side */
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.fact {
+    flex: 1 1 150px;
+    background-color: #f6f1e7;
+    border-radius: 6px;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.fact .num {
+    display: block;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-size: 1.6rem;
+    font-weight: bold;
+    color: #b5541c;
+}
+
+/* Lists */
+ol li {
+    margin-bottom: 0.6rem;
+}
+
+ol ul {
+    margin-top: 0.3rem;
+    list-style-type: square;
+}
+
+/* Responsive 16:9 video */
+.video-box {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: 8px;
+}
+
+.video-box iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+/* Tableau container */
+.tableau-box {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* Big call-to-action button for the app */
+.app-link {
+    display: inline-block;
+    background-color: #b5541c;
+    color: #ffffff;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+    font-weight: bold;
+    padding: 0.7rem 1.4rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.app-link:hover {
+    background-color: #7a3510;
+    color: #ffffff;
+}
+
+.back-to-top {
+    display: block;
+    text-align: right;
+    font-size: 0.9rem;
+    font-family: "Trebuchet MS", Arial, sans-serif;
+}
+
+/* Footer */
+.site-footer {
+    text-align: center;
+    color: #5c5c5c;
+    font-size: 0.9rem;
+    padding: 1.5rem;
+    border-top: 1px solid #d8cfba;
+}
+
+@media (max-width: 600px) {
+    .hero h1 { font-size: 2rem; }
+    .toc ul { columns: 1; }
+}

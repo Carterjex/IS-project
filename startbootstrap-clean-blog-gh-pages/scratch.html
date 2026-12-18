@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hiking Mount Timpanogos - Carter Jex</title>
+    <link rel="stylesheet" href="css/scratch.css">
+</head>
+<body>
+    <!-- Navigation back to the professional pages -->
+    <div id="topbar">
+        <a class="brand" href="index.html">Carter Jex</a>
+        <a href="index.html">Home</a>
+        <a href="about.html">About</a>
+        <a href="resume.html">Résumé</a>
+        <a href="app.html">Summit Scramble (game)</a>
+    </div>
+
+    <div class="hero" id="top">
+        <h1>Hiking Mount Timpanogos</h1>
+        <p class="tagline">My favorite climb in the Wasatch: 11,752 feet of switchbacks, wildflowers, and mountain goats.</p>
+    </div>
+
+    <div class="wrapper">
+
+        <!-- Table of contents (on-page anchors) -->
+        <div class="toc">
+            <h2>On this page</h2>
+            <ul>
+                <li><a href="#why">Why Timp?</a></li>
+                <li><a href="#plan">Planning the hike</a></li>
+                <li><a href="#video">Watch the trail</a></li>
+                <li><a href="#data">National park data</a></li>
+                <li><a href="#game">Play the game</a></li>
+            </ul>
+        </div>
+
+        <!-- Why Timp -->
+        <div class="card" id="why">
+            <h2>Why Timp?</h2>
+            <img class="feature-img" src="assets/img/timpanogos.svg" alt="Illustration of Mount Timpanogos at sunrise with snowfields and a pine forest below">
+            <p class="caption">Mount Timpanogos at sunrise (illustration I made for this page).</p>
+            <p>Mount Timpanogos towers over Utah Valley, and I grew up looking at it every day from American Fork. It is the second-highest peak in the Wasatch Range, and the hike to the summit is a rite of passage for a lot of people here. The trail climbs through aspen groves, past waterfalls, into a basin full of wildflowers, and finally up a rocky ridge to a summit with views of the whole valley.</p>
+            <div class="facts">
+                <div class="fact"><span class="num">11,752 ft</span>Summit elevation</div>
+                <div class="fact"><span class="num">~14 mi</span>Round trip</div>
+                <div class="fact"><span class="num">~4,500 ft</span>Elevation gain</div>
+            </div>
+            <a class="back-to-top" href="#top">Back to top &uarr;</a>
+        </div>
+
+        <!-- Planning (ordered list with nested unordered lists) -->
+        <div class="card" id="plan">
+            <h2>Planning the Hike</h2>
+            <p>Here is the checklist I follow before every summit attempt:</p>
+            <ol>
+                <li>Pick a trail
+                    <ul>
+                        <li><strong>Timpooneke:</strong> a gentler grade with more switchbacks</li>
+                        <li><strong>Aspen Grove:</strong> steeper, with waterfalls and Emerald Lake</li>
+                    </ul>
+                </li>
+                <li>Choose the right time
+                    <ul>
+                        <li>Late July through September, after most of the snow melts</li>
+                        <li>Start before sunrise to beat the heat and afternoon storms</li>
+                    </ul>
+                </li>
+                <li>Pack the essentials
+                    <ul>
+                        <li>At least 3 liters of water</li>
+                        <li>Salty snacks and trail mix</li>
+                        <li>A headlamp, a rain jacket, and sunscreen</li>
+                    </ul>
+                </li>
+                <li>Pace yourself and turn around if the weather turns</li>
+                <li>Enjoy the summit and say hi to the mountain goats</li>
+            </ol>
+            <a class="back-to-top" href="#top">Back to top &uarr;</a>
+        </div>
+
+        <!-- Embedded YouTube video -->
+        <div class="card" id="video">
+            <h2>Watch the Trail</h2>
+            <p>This video walks through the Timpooneke route all the way to the summit, so you can see what the trail looks like before you go.</p>
+            <div class="video-box">
+                <iframe src="https://www.youtube.com/embed/TlO3__EH8nc" title="Mt. Timpanogos via Timpooneke Trail" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <a class="back-to-top" href="#top">Back to top &uarr;</a>
+        </div>
+
+        <!-- Embedded Tableau viz -->
+        <div class="card" id="data">
+            <h2>National Park Visitation Data</h2>
+            <p>Timp sits in the Uinta-Wasatch-Cache National Forest, but Utah is also home to five national parks. This interactive Tableau dashboard (by Kinsey Miller on Tableau Public) shows how visits to U.S. national parks have changed over time. Hover over and click on the chart to explore it.</p>
+            <div class="tableau-box">
+                <tableau-viz id="tableauViz"
+                    src="https://public.tableau.com/views/USNationalParksVisitationTrends/Dashboard"
+                    toolbar="bottom" hide-tabs width="100%" height="700px">
+                </tableau-viz>
+            </div>
+            <a class="back-to-top" href="#top">Back to top &uarr;</a>
+        </div>
+
+        <!-- Link to the web app -->
+        <div class="card" id="game">
+            <h2>Play Summit Scramble</h2>
+            <p>I built a small browser game with help from AI. You play a hiker climbing Timp: dodge falling rocks, grab trail mix to keep your energy up, and race to the summit.</p>
+            <p><a class="app-link" href="app.html">Play Summit Scramble &rarr;</a></p>
+            <a class="back-to-top" href="#top">Back to top &uarr;</a>
+        </div>
+    </div>
+
+    <div class="site-footer">
+        &copy; 2026 Carter Jex &middot; <a href="index.html">Back to my main site</a>
+    </div>
+
+    <!-- Tableau Embedding API -->
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</body>
+</html>

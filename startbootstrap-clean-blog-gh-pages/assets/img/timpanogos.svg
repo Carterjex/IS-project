@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="t">
+  <title id="t">Illustration of Mount Timpanogos at sunrise</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f7c873"/>
+      <stop offset="0.55" stop-color="#f4a261"/>
+      <stop offset="1" stop-color="#e9d8a6"/>
+    </linearGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d7f8f"/>
+      <stop offset="1" stop-color="#8fa3b0"/>
+    </linearGradient>
+    <linearGradient id="main" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5a66"/>
+      <stop offset="1" stop-color="#34424c"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="400" fill="url(#sky)"/>
+  <circle cx="610" cy="120" r="46" fill="#fff4d6" opacity="0.9"/>
+  <!-- distant ridges -->
+  <path d="M0 260 L90 210 L170 235 L260 190 L330 220 L420 200 L520 230 L600 205 L700 235 L800 215 L800 400 L0 400 Z" fill="url(#far)" opacity="0.8"/>
+  <!-- Timpanogos massif -->
+  <path d="M60 330 L180 230 L240 250 L320 150 L360 175 L410 95 L455 140 L490 120 L560 200 L620 185 L720 280 L800 300 L800 400 L0 400 L0 350 Z" fill="url(#main)"/>
+  <!-- snowfields -->
+  <path d="M410 95 L432 118 L420 125 L440 140 L425 150 L404 128 L392 140 L385 125 Z" fill="#f5f7f8"/>
+  <path d="M490 120 L512 145 L500 150 L520 168 L498 165 L484 140 Z" fill="#f5f7f8"/>
+  <path d="M320 150 L338 168 L326 172 L314 162 Z" fill="#f5f7f8"/>
+  <!-- foothills and forest -->
+  <path d="M0 330 Q150 290 300 320 T600 310 T800 320 L800 400 L0 400 Z" fill="#2f5d3a"/>
+  <g fill="#1f4029">
+    <path d="M40 340 l14 -38 l14 38 Z"/><path d="M70 345 l12 -32 l12 32 Z"/>
+    <path d="M120 335 l16 -44 l16 44 Z"/><path d="M160 342 l12 -30 l12 30 Z"/>
+    <path d="M560 330 l15 -40 l15 40 Z"/><path d="M600 338 l12 -32 l12 32 Z"/>
+    <path d="M660 334 l16 -44 l16 44 Z"/><path d="M710 342 l12 -30 l12 30 Z"/>
+    <path d="M750 336 l14 -38 l14 38 Z"/>
+  </g>
+  <!-- trail -->
+  <path d="M380 400 Q420 370 390 350 T430 315" stroke="#e9d8a6" stroke-width="5" fill="none" stroke-linecap="round" stroke-dasharray="2 9"/>
+</svg>
